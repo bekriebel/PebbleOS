@@ -67,3 +67,10 @@ pebble_unit_test(test_bt_settings
   DEFINES CONFIG_SERVICE_BLOB_DB
   PLATFORMS emery
 )
+
+pebble_unit_test(test_ble_hrm
+  SOURCES
+    pebble/src/services/bluetooth/ble_hrm.c
+    pebble/tests/unit/support/fakes/fake_events.c
+  DEFINES CONFIG_SERVICE_HRM
+)
