@@ -25,6 +25,7 @@
 #include <pebble/applib/graphics/gtypes.h>
 #include <pebble/applib/ui/ui.h>
 #include <pebble/apps/system/settings/menu.h>
+#include <pbl/services/bluetooth/ble_hrm.h>
 #include <pebble/services/bluetooth/bonding.h>
 #include <pebble/services/bluetooth/link.h>
 #include <pebble/services/bluetooth/local_id.h>
@@ -78,6 +79,9 @@ typedef struct SettingsBluetoothData {
   EventServiceInfo bt_connection_event_info;
   EventServiceInfo bt_pairing_event_info;
   EventServiceInfo ble_device_name_updated_event_info;
+#ifdef CONFIG_SERVICE_BLE_HRM
+  EventServiceInfo ble_hrm_sharing_event_info;
+#endif
 } SettingsBluetoothData;
 
 // BT stack interaction stuff
@@ -134,6 +138,9 @@ static void prv_add_ble_remote(const struct pbl_bt_bond_info *info, void *contex
                                      bt_bonding_get_peer_name(&info->addr, name) ? name : nullptr);
 
   remote->ble.connected = bt_link_is_connected_to(&info->addr);
+#ifdef CONFIG_SERVICE_BLE_HRM
+  remote->ble.is_sharing_heart_rate = ble_hrm_is_sharing_to_connection(&info->addr);
+#endif
 
   add_remote(data, remote);
 }
@@ -189,6 +196,9 @@ static void prv_settings_bluetooth_event_handler(PebbleEvent *event, void *conte
       }
       [[fallthrough]];
     case PEBBLE_BT_PAIRING_EVENT:
+#ifdef CONFIG_SERVICE_BLE_HRM
+    case PEBBLE_BLE_HRM_SHARING_STATE_UPDATED_EVENT:
+#endif
     case PEBBLE_BLE_DEVICE_NAME_UPDATED_EVENT: {
       settings_bluetooth_update_remotes_private(settings_data);
 
@@ -491,10 +501,20 @@ static void prv_expand_cb(SettingsCallbacks *context) {
     .handler = prv_settings_bluetooth_event_handler,
     .context = data,
   };
+#ifdef CONFIG_SERVICE_BLE_HRM
+  data->ble_hrm_sharing_event_info = (EventServiceInfo){
+    .type = PEBBLE_BLE_HRM_SHARING_STATE_UPDATED_EVENT,
+    .handler = prv_settings_bluetooth_event_handler,
+    .context = data,
+  };
+#endif
   event_service_client_subscribe(&data->bt_airplane_event_info);
   event_service_client_subscribe(&data->bt_connection_event_info);
   event_service_client_subscribe(&data->bt_pairing_event_info);
   event_service_client_subscribe(&data->ble_device_name_updated_event_info);
+#ifdef CONFIG_SERVICE_BLE_HRM
+  event_service_client_subscribe(&data->ble_hrm_sharing_event_info);
+#endif
 
   // Reload & redraw after pairing popup
   app_focus_service_subscribe_handlers((AppFocusHandlers){.did_focus = prv_focus_handler});
@@ -510,6 +530,9 @@ static void prv_hide_cb(SettingsCallbacks *context) {
   event_service_client_unsubscribe(&data->bt_connection_event_info);
   event_service_client_unsubscribe(&data->bt_pairing_event_info);
   event_service_client_unsubscribe(&data->ble_device_name_updated_event_info);
+#ifdef CONFIG_SERVICE_BLE_HRM
+  event_service_client_unsubscribe(&data->ble_hrm_sharing_event_info);
+#endif
   app_focus_service_unsubscribe();
 }
 

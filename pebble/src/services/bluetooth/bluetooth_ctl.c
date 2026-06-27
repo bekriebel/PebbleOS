@@ -8,6 +8,7 @@
 #include <pbl/kernel/mutex.h>
 #include <pbl/kernel/work.h>
 #include <pbl/logging/logging.h>
+#include <pbl/services/bluetooth/ble_hrm.h>
 
 #include <pebble/core/events.h>
 #include <pebble/services/bluetooth/advertising.h>
@@ -74,6 +75,9 @@ static void prv_start(void) {
 #ifdef CONFIG_SERVICE_BLUETOOTH_HANDSFREE
   bt_handsfree_handle_start();
 #endif
+#ifdef CONFIG_SERVICE_BLE_HRM
+  ble_hrm_init();
+#endif
 }
 
 static void prv_stop(void) {
@@ -81,6 +85,9 @@ static void prv_stop(void) {
     return;
   }
 
+#ifdef CONFIG_SERVICE_BLE_HRM
+  ble_hrm_deinit();
+#endif
 #ifdef CONFIG_BT_SERVICE_BAS
   bt_battery_level_stop();
 #endif

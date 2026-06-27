@@ -85,6 +85,7 @@ typedef enum {
   PEBBLE_PLUGIN_SERVICE_EVENT,
   PEBBLE_WORKER_LAUNCH_EVENT,
   PEBBLE_BLE_DEVICE_NAME_UPDATED_EVENT,
+  PEBBLE_BLE_HRM_SHARING_STATE_UPDATED_EVENT,
   PEBBLE_WAKEUP_EVENT,
   PEBBLE_BLOBDB_EVENT,
   PEBBLE_VOICE_SERVICE_EVENT,
@@ -255,6 +256,10 @@ typedef struct PBL_PACKED {
   bool airplane;
   bool enabled;
 } PebbleBluetoothStateEvent;
+
+typedef struct PBL_PACKED { // 4 bytes
+  int subscription_count;
+} PebbleBLEHRMSharingStateUpdatedEvent;
 
 typedef enum {
   PebblePutBytesEventTypeStart,
@@ -679,6 +684,7 @@ typedef struct PBL_PACKED PBL_ALIGNED(sizeof(void *)) {
       PebbleCommSessionEvent comm_session_event;
       PebbleBluetoothStateEvent state;
       PebbleRemoteAppInfoEvent app_info_event;
+      PebbleBLEHRMSharingStateUpdatedEvent hrm_sharing_state;
     } bluetooth;
     PebbleAncsChangedEvent ancs_changed;
     PebbleDoNotDisturbEvent do_not_disturb;
